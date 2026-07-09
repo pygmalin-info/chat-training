@@ -1,0 +1,33 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    ports:
+      - '3000:3000'
+    # server/.env が無くても起動する（PORT と CORS_ORIGIN は zod 側の既定値が効く）
+    env_file:
+      - path: server/.env
+        required: false
+    volumes:
+      - ./server:/app/server
+      - ./shared:/app/shared
+      # ホスト側に node_modules を作らせない。コンテナ内で install したものを使う
+      - server_node_modules:/app/server/node_modules
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      - '5173:5173'
+    volumes:
+      - ./web:/app/web
+      - ./shared:/app/shared
+      - web_node_modules:/app/web/node_modules
+    depends_on:
+      - server
+
+volumes:
+  server_node_modules:
+  web_node_modules:
